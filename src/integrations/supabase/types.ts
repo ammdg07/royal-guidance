@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -18,21 +18,22 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          messages: Json
+          messages: NonNullable<Json>
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           title: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           title?: string
           user_id?: string
         }
@@ -40,26 +41,27 @@ export type Database = {
       }
       letters: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           id: string
-          preview: Json
+          preview: NonNullable<Json>
           unlocked: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          content: Json
+          content: NonNullable<Json>
           created_at?: string
           id?: string
-          preview: Json
+          preview: NonNullable<Json>
           unlocked?: boolean
           user_id: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
-          preview?: Json
+          preview?: NonNullable<Json>
           unlocked?: boolean
           user_id?: string
         }
@@ -70,6 +72,7 @@ export type Database = {
           expires_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           user_id: string
@@ -88,6 +91,7 @@ export type Database = {
           order_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -120,6 +124,7 @@ export type Database = {
           national_id: string
           theme: string
         }
+        ComputedFields: never
         Insert: {
           full_name?: string
           id: string
