@@ -23,7 +23,3 @@ export function toneIssues(text: string): string[] {
 export function validAttachments(value: unknown): boolean {
   return value === undefined || Array.isArray(value) && value.length <= 15 && value.every(item => typeof item === "string" && item.trim().length > 0 && item.length <= 200);
 }
-
-export const coverLetterInstruction = "نوع الخطاب: خطاب طلب وظيفة (Cover Letter) موجه إلى الرئيس التنفيذي أو مدير الموارد البشرية. ركّز على المهارات والخبرات والمؤهلات المذكورة فقط وقيمتها للجهة، بأسلوب إداري رصين ومقنع وموجز، واختم بطلب مقابلة شخصية. لا تختلق مؤهلات أو سنوات خبرة.";
-
-export const toneInstruction = "هذّب أي عبارات عامية أو حادة أو غير لائقة في طلب المستخدم وأعد صياغتها بأسلوب نظامي وقور دون تغيير المعنى أو المطالب.";

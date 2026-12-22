@@ -218,6 +218,7 @@
     border-bottom: 1px solid hsl(var(--paper-line));
   }
 
+  .field-error { color: hsl(0 90% 68%); font-size: 0.8rem; line-height: 1.6; }
   .document-english { direction: ltr; text-align: left; font-family: Arial, sans-serif; }
   .document-english .document-signature { text-align: left; }
   .document-witnesses { padding-top: 24px; break-inside: avoid; font-size: 14px; }

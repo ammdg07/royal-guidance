@@ -21,8 +21,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      setLoading(false);
     });
-    supabase.auth.getUser().then(({ data }) => { setUser(data.user); setLoading(false); });
+    // The listener above is the single source of the signed-in user, so a slow check can never undo a fresh sign-in.
+    supabase.auth.getSession().finally(() => setLoading(false));
     return () => subscription.unsubscribe();
   }, []);
   useEffect(() => {

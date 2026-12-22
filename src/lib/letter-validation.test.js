@@ -1,0 +1,35 @@
+import { expect, test } from "bun:test";
+import { ID_ERROR, LANGUAGE_ERROR, arabicDigits, letterFieldErrors, validName, validNationalId } from "../../supabase/functions/_shared/letter-validation.ts";
+import { validLetterRequest } from "./composer";
+
+const arabic = { full_name: "أحمد محمد", national_id: "1234567890", mobile: "0501234567", entity: "وزارة الداخلية", details: "طلب مساعدة" };
+const english = { language: "en", full_name: "Ahmed Mohammed", national_id: "2234567890", mobile: "0501234567", entity: "Saudi German Hospital", details: "Request for a medical report" };
+
+test("Arabic letters reject any English letter in name, entity or details", () => {
+  expect(letterFieldErrors(arabic)).toEqual({});
+  for (const key of ["full_name", "entity", "details"]) {
+    expect(letterFieldErrors({ ...arabic, [key]: `${arabic[key]} a` })[key]).toBe("يرجى إدخال البيانات باللغة العربية لتتوافق مع لغة الخطاب");
+    expect(validLetterRequest({ ...arabic, [key]: `${arabic[key]} a` })).toBe(false);
+  }
+});
+test("English letters reject any Arabic letter in name, entity or details", () => {
+  expect(letterFieldErrors(english)).toEqual({});
+  expect(validLetterRequest(english)).toBe(true);
+  for (const key of ["full_name", "entity", "details"]) {
+    expect(letterFieldErrors({ ...english, [key]: `${english[key]} ع` })[key]).toBe("Please enter all details in English to match the selected letter language");
+    expect(validLetterRequest({ ...english, [key]: `${english[key]} ع` })).toBe(false);
+  }
+  expect(LANGUAGE_ERROR.en).toContain("English");
+});
+test("Name needs two real words, 5 letters, and no digits, symbols or repeated letters", () => {
+  for (const name of ["أحمد محمد", "عبدالله بن سعد", "Ahmed Ali"]) expect(validName(name)).toBe(true);
+  for (const name of ["أحمد", "ااا ببب", "aaa bbb", "أحمد 2", "أحمد محمد!", "اب جد", "أحمد م", "اا بب"]) expect(validName(name)).toBe(false);
+});
+test("ID or Iqama is exactly 10 digits starting with 1 or 2", () => {
+  for (const id of ["1234567890", "2234567890", "١٢٣٤٥٦٧٨٩٠"]) expect(validNationalId(id)).toBe(true);
+  for (const id of ["123456789", "12345678901", "3234567890", "0234567890", "12345abcde"]) expect(validNationalId(id)).toBe(false);
+  expect(letterFieldErrors({ ...arabic, national_id: "323456789" }).national_id).toBe("رقم الهوية أو الإقامة يجب أن يتكون من 10 أرقام ويبدأ بـ 1 أو 2");
+  expect(validLetterRequest({ ...arabic, national_id: "3234567890" })).toBe(false);
+  expect(ID_ERROR).toContain("10");
+});
+test("Arabic letters show numbers in Arabic digits", () => { expect(arabicDigits("1234567890")).toBe("١٢٣٤٥٦٧٨٩٠"); });

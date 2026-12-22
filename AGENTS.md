@@ -10,3 +10,5 @@
 - The application enforces one appearance independent of stored profile theme preferences so all accounts see the same design.
 - Account settings and histories are owned by authenticated users under RLS; clients cannot grant themselves paid access.
 - The application uses visualViewport height for its fixed shell so the composer remains visible when mobile keyboards open.- Protocol honorifics, tone checks and attachment validation live in a shared rules module used by both the form and the server so suggestions match generated letters.
+
+- Letter field validation (language match, name, ID) lives in a prompt-free shared module used by the form and the server; AI instruction text stays in server-only modules that browser code never imports.
