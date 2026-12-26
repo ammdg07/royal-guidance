@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ID_ERROR, LANGUAGE_ERROR, arabicDigits, letterFieldErrors, validName, validNationalId } from "../../supabase/functions/_shared/letter-validation.ts";
+import { ID_ERROR, LANGUAGE_ERROR, arabicDigits, letterFieldErrors, normalizeNationalId, validName, validNationalId } from "../../supabase/functions/_shared/letter-validation.ts";
 import { validLetterRequest } from "./composer";
 
 const arabic = { full_name: "أحمد محمد", national_id: "1234567890", mobile: "0501234567", entity: "وزارة الداخلية", details: "طلب مساعدة" };
@@ -21,9 +21,9 @@ test("English letters reject any Arabic letter in name, entity or details", () =
   }
   expect(LANGUAGE_ERROR.en).toContain("English");
 });
-test("Name needs two real words, 5 letters, and no digits, symbols or repeated letters", () => {
-  for (const name of ["أحمد محمد", "عبدالله بن سعد", "Ahmed Ali"]) expect(validName(name)).toBe(true);
-  for (const name of ["أحمد", "ااا ببب", "aaa bbb", "أحمد 2", "أحمد محمد!", "اب جد", "أحمد م", "اا بب"]) expect(validName(name)).toBe(false);
+test("Name needs two words of two letters each, without digits, symbols or triple repetition", () => {
+  for (const name of ["أحمد محمد", "عبدالله بن سعد", "Ahmed Ali", "اب جد", "Al Li"]) expect(validName(name)).toBe(true);
+  for (const name of ["أحمد", "ااا ببب", "aaa bbb", "sss Ali", "أحمد 2", "أحمد ٢", "أحمد محمد!", "أحمد، محمد", "أحمد م", "Ahmed A", "Émile Ali"]) expect(validName(name)).toBe(false);
 });
 test("ID or Iqama is exactly 10 digits starting with 1 or 2", () => {
   for (const id of ["1234567890", "2234567890", "١٢٣٤٥٦٧٨٩٠"]) expect(validNationalId(id)).toBe(true);
@@ -33,3 +33,17 @@ test("ID or Iqama is exactly 10 digits starting with 1 or 2", () => {
   expect(ID_ERROR).toContain("10");
 });
 test("Arabic letters show numbers in Arabic digits", () => { expect(arabicDigits("1234567890")).toBe("١٢٣٤٥٦٧٨٩٠"); });
+test("ID normalizes Arabic digits and removes all spaces without truncating extra digits", () => {
+  expect(normalizeNationalId(" ١٢٣ ٤٥٦\t٧٨٩٠ ")).toBe("1234567890");
+  expect(validNationalId(" ١٢٣ ٤٥٦ ٧٨٩٠ ")).toBe(true);
+  expect(validNationalId("١٢٣٤٥٦٧٨٩٠١")).toBe(false);
+});
+test("Empty required fields produce visible errors and block both letter and revision", () => {
+  for (const mode of ["letter", "improve"]) {
+    const request = { ...arabic, original_letter: "طلب مساعدة" };
+    for (const key of ["full_name", "national_id", "mobile", "entity", mode === "improve" ? "original_letter" : "details"]) {
+      expect(letterFieldErrors({ ...request, [key]: "" }, mode)[key]).toBeTruthy();
+      expect(validLetterRequest({ ...request, [key]: "" }, mode)).toBe(false);
+    }
+  }
+});

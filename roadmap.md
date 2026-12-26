@@ -1,4 +1,5 @@
 # Current tasks
+- [x] Enforce strict name/ID rules on the actual submit button and Enter in both letter forms; Arabic/English browser checks confirm zero invalid requests, 10 live server rejection checks and 45 tests pass.
 - [x] Enforce input language matching the letter language, strict name and ID/Iqama validation (form + server), Arabic digits/dates in Arabic letters; 43 tests pass and form errors verified on mobile.
 - [x] Add clear Arabic sign-in errors, forgot-password and reset-password page; Google button verified to start the Google redirect.
 - [x] Confirm no AI instructions or keys in the browser bundle and owner-only access rules on all tables.

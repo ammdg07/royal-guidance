@@ -11,7 +11,7 @@ import type { LetterData } from "@/lib/letter";
 import { LetterPreview } from "./LetterPreview";
 import { WhySHL } from "./WhySHL";
 import { entityAddressee, toneIssues } from "../../supabase/functions/_shared/letter-rules";
-import { letterFieldErrors } from "../../supabase/functions/_shared/letter-validation";
+import { letterFieldErrors, normalizeNationalId } from "../../supabase/functions/_shared/letter-validation";
 
 const ATTACHMENT_PRESETS = { ar: ["صورة الهوية الوطنية", "تقرير طبي", "مشهد راتب", "صك إعالة"], en: ["Copy of National ID", "Medical report", "Salary certificate", "Dependency deed"] };
 
@@ -24,6 +24,7 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState("");
   const [conversation, setConversation] = useState<string | null>(null);
   const [sender, setSender] = useState<LetterRequest>({ full_name: "", national_id: "", mobile: "", entity: "", details: "", recipient_person: "", official_stamp: false });
@@ -34,7 +35,8 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
   const english = sender.language === "en";
   const fieldDir = english ? "ltr" : "rtl";
   const request: LetterRequest = { ...sender, attachments: attachOn && attachments.length ? attachments : undefined };
-  const errors = mode === "consultation" ? {} : letterFieldErrors(request as unknown as Record<string, unknown>, mode);
+  const allErrors = mode === "consultation" ? {} : letterFieldErrors(request as unknown as Record<string, unknown>, mode);
+  const errors = Object.fromEntries(Object.entries(allErrors).filter(([key]) => submitted || Boolean(request[key]?.toString().trim())));
   const fieldError = (key: string) => errors[key] ? <p role="alert" dir={key === "national_id" ? "rtl" : fieldDir} className="field-error">{errors[key]}</p> : null;
   const issues = toneIssues(mode === "improve" ? sender.original_letter || "" : sender.details);
   const end = useRef<HTMLDivElement>(null);
@@ -61,7 +63,12 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
   }, [selected]);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages, busy]);
   const send = async () => {
-    if (busy || !user || (mode !== "consultation" ? !validLetterRequest(request, mode) : !input.trim())) return;
+    if (busy || !user) return;
+    if (mode !== "consultation") {
+      setSubmitted(true);
+      const validationErrors = letterFieldErrors(request as unknown as Record<string, unknown>, mode);
+      if (Object.keys(validationErrors).length > 0 || !validLetterRequest(request, mode)) return;
+    } else if (!input.trim()) return;
     const text = mode !== "consultation" ? `الجهة: ${sender.entity}\n${sender.recipient_person?.trim() ? `الشخص الموجّه إليه الخطاب أو صفته: ${sender.recipient_person.trim()}\n` : ""}الاسم: ${sender.full_name}\nالهوية: ${sender.national_id}\nالجوال: ${sender.mobile}\n${mode === "improve" ? `الخطاب المراد تدقيقه: ${sender.original_letter}` : `تفاصيل الطلب: ${sender.details}`}` : input;
     const history: Message[] = [...messages, { id: crypto.randomUUID(), role: "user", content: text }];
     setMessages(history); setInput(""); setBusy(true); setStatus("");
@@ -100,11 +107,17 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
       <div className="max-w-4xl mx-auto space-y-5">
         {!messages.length && <section className="border-b border-border pb-5"><h2 className="text-xl font-semibold">منصة سهل</h2><p className="mt-2 text-sm leading-7 text-muted-foreground">منصة ذكية لصياغة المعاريض والخطابات الرسمية الموجّهة للجهات الحكومية والخاصة بدقة وسرعة.</p></section>}
         {!messages.length && mode === "consultation" && <WhySHL />}
-        {mode !== "consultation" && <form onSubmit={e => { e.preventDefault(); send(); }} onKeyDown={e => { if (e.key === " " && e.target instanceof HTMLButtonElement) e.preventDefault(); }} className="space-y-4 pb-5 border-b border-border">
+        {mode !== "consultation" && <form noValidate onSubmit={e => {
+          e.preventDefault();
+          setSubmitted(true);
+          const validationErrors = letterFieldErrors(request as unknown as Record<string, unknown>, mode);
+          if (Object.keys(validationErrors).length > 0 || !validLetterRequest(request, mode)) return;
+          send();
+        }} onKeyDown={e => { if (e.key === " " && e.target instanceof HTMLButtonElement) e.preventDefault(); }} className="space-y-4 pb-5 border-b border-border">
           <h2 className="font-semibold text-lg">{mode === "improve" ? "تحسين وتدقيق خطاب جاهز" : "بيانات المعروض"}</h2>
           {mode === "letter" && <div className="space-y-2"><label id="letter-type-label" className="text-sm">نوع الخطاب</label><Select value={sender.letter_type || "general"} onValueChange={value => { if (value === "general" || value === "cover_letter") setSender({ ...sender, letter_type: value }); }}><SelectTrigger aria-labelledby="letter-type-label" className="min-h-12"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="general">معروض / خطاب رسمي عام</SelectItem><SelectItem value="cover_letter">خطاب طلب وظيفة / Cover Letter</SelectItem></SelectContent></Select>{sender.letter_type === "cover_letter" && <p className="text-xs text-muted-foreground leading-6">اكتب في التفاصيل الوظيفة المطلوبة ومؤهلاتك وخبراتك ومهاراتك، واجعل الجهة اسم الشركة.</p>}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {([['full_name', 'الاسم الكامل لصاحب المعروض'], ['national_id', 'رقم الهوية الوطنية / الإقامة'], ['mobile', 'رقم الجوال'], ['entity', 'اسم الجهة الرسمية']] as const).map(([key, label]) => <label key={key} className="block space-y-2"><span className="text-sm">{label}</span><Input required value={sender[key]} onChange={e => setSender({ ...sender, [key]: e.target.value })} inputMode={key === "national_id" || key === "mobile" ? "numeric" : "text"} maxLength={key === "national_id" ? 10 : 300} dir={key === "national_id" || key === "mobile" ? "ltr" : fieldDir} aria-invalid={Boolean(errors[key])} className={`min-h-12 text-base${errors[key] ? " border-destructive" : ""}`} />{fieldError(key)}</label>)}
+            {([['full_name', 'الاسم الكامل لصاحب المعروض'], ['national_id', 'رقم الهوية الوطنية / الإقامة'], ['mobile', 'رقم الجوال'], ['entity', 'اسم الجهة الرسمية']] as const).map(([key, label]) => <label key={key} className="block space-y-2"><span className="text-sm">{label}</span><Input required aria-label={label} value={sender[key]} onChange={e => setSender({ ...sender, [key]: key === "national_id" ? normalizeNationalId(e.target.value) : e.target.value })} inputMode={key === "national_id" || key === "mobile" ? "numeric" : "text"} maxLength={300} dir={key === "national_id" || key === "mobile" ? "ltr" : fieldDir} aria-invalid={Boolean(errors[key])} className={`min-h-12 text-base${errors[key] ? " border-destructive" : ""}`} />{fieldError(key)}</label>)}
           </div>
           {sender.entity.trim() && !sender.recipient_person?.trim() && sender.language !== "en" && <p className="text-xs text-muted-foreground">اللقب البروتوكولي المقترح تلقائياً: <span className="text-foreground">{entityAddressee(sender.entity)}</span></p>}
           <label className="block space-y-2"><span className="text-sm">اسم الشخص الموجّه إليه الخطاب أو صفته <span className="text-muted-foreground">(اختياري)</span></span><Input value={sender.recipient_person || ""} onChange={e => setSender({ ...sender, recipient_person: e.target.value })} placeholder={english ? "His Excellency the Minister / The General Manager" : "معالي الوزير / سعادة المدير العام / فلان بن فلان"} dir={fieldDir} aria-invalid={Boolean(errors.recipient_person)} className={`min-h-12 text-base${errors.recipient_person ? " border-destructive" : ""}`} />{fieldError("recipient_person")}</label>
@@ -124,7 +137,7 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
           <label className="block space-y-2"><span className="text-sm">{mode === "improve" ? "نص الخطاب الجاهز" : "تفاصيل وسبب الطلب"}</span><textarea required maxLength={8000} value={mode === "improve" ? sender.original_letter || "" : sender.details} onChange={e => setSender({ ...sender, [mode === "improve" ? "original_letter" : "details"]: e.target.value })} onKeyDown={e => { if (shouldSendOnKey(e.key, e.shiftKey, e.nativeEvent.isComposing)) { e.preventDefault(); send(); } }} dir={fieldDir} aria-invalid={Boolean(errors[mode === "improve" ? "original_letter" : "details"])} className={`w-full rounded-md border bg-background p-3 text-base min-h-40 resize-y focus:outline-none focus:ring-2 focus:ring-ring ${errors[mode === "improve" ? "original_letter" : "details"] ? "border-destructive" : "border-input"}`} />{fieldError(mode === "improve" ? "original_letter" : "details")}</label>
           {issues.length > 0 && <p role="note" className="rounded-md border border-accent/40 bg-accent/10 p-3 text-sm leading-7">تنبيه لطيف: يحتوي النص على عبارات عامية أو حادة لا تناسب المخاطبات الرسمية ({issues.join("، ")}). يُفضّل تعديلها، وسيقوم النظام بتهذيبها وصياغتها بأسلوب نظامي وقور.</p>}
           {Object.keys(errors).length > 0 && <p role="alert" className="field-error">يتعذّر إنشاء الخطاب قبل تصحيح الحقول المحددة بالأحمر: {Object.values(errors)[0]}</p>}
-          <Button type="submit" disabled={busy || !validLetterRequest(request, mode)} className="min-h-12 w-full sm:w-auto"><FileText className="w-4 h-4" />{mode === "improve" ? "تحسين وتدقيق الخطاب" : "صياغة المعروض"}</Button>
+          <Button type="submit" disabled={busy} className="min-h-12 w-full sm:w-auto"><FileText className="w-4 h-4" />{mode === "improve" ? "تحسين وتدقيق الخطاب" : "صياغة المعروض"}</Button>
         </form>}
         {!messages.length && mode === "consultation" && <p className="text-muted-foreground pt-6">السلام عليكم ورحمة الله وبركاته. كيف يمكنني خدمتكم؟</p>}
         {messages.map(message => message.letter && message.letter_id ? <LetterPreview key={message.id} letter={message.letter} letterId={message.letter_id} unlocked={message.unlocked} onUnlock={onSaved} /> :
