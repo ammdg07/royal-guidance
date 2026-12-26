@@ -6,6 +6,10 @@ export const LANGUAGE_ERROR: Record<LetterLanguage, string> = {
   en: "Please enter all details in English to match the selected letter language",
 };
 export const ID_ERROR = "رقم الهوية أو الإقامة يجب أن يتكون من 10 أرقام ويبدأ بـ 1 أو 2";
+export const MOBILE_ERROR: Record<LetterLanguage, string> = {
+  ar: "رقم الجوال غير صحيح، يجب أن يبدأ بـ 05 ويتكون من 10 أرقام",
+  en: "Invalid phone number. Must start with 05 and be 10 digits",
+};
 export const NAME_ERROR: Record<LetterLanguage, string> = {
   ar: "يرجى إدخال اسم من كلمتين على الأقل، كل كلمة حرفان فأكثر، دون أرقام أو رموز أو تكرار الحرف ثلاث مرات متتالية",
   en: "Please enter at least two name words, each with two or more letters, without digits, symbols or three consecutive repeated letters",
@@ -16,6 +20,8 @@ export const latinDigits = (value: string) => value
   .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6f0));
 export const arabicDigits = (value: string) => latinDigits(value).replace(/\d/g, d => String.fromCharCode(0x660 + Number(d)));
 export const normalizeNationalId = (value: string) => latinDigits(value).replace(/\s/g, "");
+export const normalizeMobile = (value: string) => latinDigits(value).replace(/[\s-]/g, "");
+export const validMobile = (value: string) => /^05[0-9]{8}$/.test(normalizeMobile(value));
 
 /** Arabic letters accept no Latin letters; English letters accept no Arabic script. */
 export function matchesLanguage(text: string, language: LetterLanguage): boolean {
@@ -48,7 +54,8 @@ export function letterFieldErrors(sender: Record<string, unknown>, mode: "letter
   }
   if (!errors.full_name && !validName(text("full_name"), language)) errors.full_name = NAME_ERROR[language];
   if (!validNationalId(text("national_id"))) errors.national_id = ID_ERROR;
-  for (const key of ["mobile", "entity", mode === "improve" ? "original_letter" : "details"]) {
+  if (!validMobile(text("mobile"))) errors.mobile = MOBILE_ERROR[language];
+  for (const key of ["entity", mode === "improve" ? "original_letter" : "details"]) {
     if (!text(key)) errors[key] = language === "en" ? "This field is required." : "يرجى تعبئة هذا الحقل.";
   }
   if (Array.isArray(sender.attachments) && sender.attachments.some(item => typeof item === "string" && !matchesLanguage(item, language))) errors.attachments = LANGUAGE_ERROR[language];

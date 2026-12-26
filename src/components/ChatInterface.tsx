@@ -11,7 +11,7 @@ import type { LetterData } from "@/lib/letter";
 import { LetterPreview } from "./LetterPreview";
 import { WhySHL } from "./WhySHL";
 import { entityAddressee, toneIssues } from "../../supabase/functions/_shared/letter-rules";
-import { letterFieldErrors, normalizeNationalId } from "../../supabase/functions/_shared/letter-validation";
+import { letterFieldErrors, normalizeNationalId, normalizeMobile, MOBILE_ERROR } from "../../supabase/functions/_shared/letter-validation";
 
 const ATTACHMENT_PRESETS = { ar: ["صورة الهوية الوطنية", "تقرير طبي", "مشهد راتب", "صك إعالة"], en: ["Copy of National ID", "Medical report", "Salary certificate", "Dependency deed"] };
 
@@ -25,6 +25,7 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [mobileTooLong, setMobileTooLong] = useState(false);
   const [status, setStatus] = useState("");
   const [conversation, setConversation] = useState<string | null>(null);
   const [sender, setSender] = useState<LetterRequest>({ full_name: "", national_id: "", mobile: "", entity: "", details: "", recipient_person: "", official_stamp: false });
@@ -34,9 +35,16 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
   const toggleAttachment = (item: string) => setSender({ ...sender, attachments: attachments.includes(item) ? attachments.filter(a => a !== item) : [...attachments, item] });
   const english = sender.language === "en";
   const fieldDir = english ? "ltr" : "rtl";
-  const request: LetterRequest = { ...sender, attachments: attachOn && attachments.length ? attachments : undefined };
+  const request: LetterRequest = { ...sender, mobile: normalizeMobile(sender.mobile), attachments: attachOn && attachments.length ? attachments : undefined };
   const allErrors = mode === "consultation" ? {} : letterFieldErrors(request as unknown as Record<string, unknown>, mode);
-  const errors = Object.fromEntries(Object.entries(allErrors).filter(([key]) => submitted || Boolean(request[key]?.toString().trim())));
+  if (mode !== "consultation" && mobileTooLong) allErrors.mobile = MOBILE_ERROR[english ? "en" : "ar"];
+  const errors = Object.fromEntries(Object.entries(allErrors).filter(([key]) => submitted || (key === "mobile" && mobileTooLong) || Boolean(request[key]?.toString().trim())));
+  const updateMobile = (value: string) => {
+    const mobile = normalizeMobile(value);
+    setMobileTooLong(mobile.length > 10);
+    if (mobile.length > 10) return;
+    setSender(prev => ({ ...prev, mobile }));
+  };
   const fieldError = (key: string) => errors[key] ? <p role="alert" dir={key === "national_id" ? "rtl" : fieldDir} className="field-error">{errors[key]}</p> : null;
   const issues = toneIssues(mode === "improve" ? sender.original_letter || "" : sender.details);
   const end = useRef<HTMLDivElement>(null);
@@ -67,7 +75,7 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
     if (mode !== "consultation") {
       setSubmitted(true);
       const validationErrors = letterFieldErrors(request as unknown as Record<string, unknown>, mode);
-      if (Object.keys(validationErrors).length > 0 || !validLetterRequest(request, mode)) return;
+      if (mobileTooLong || Object.keys(validationErrors).length > 0 || !validLetterRequest(request, mode)) return;
     } else if (!input.trim()) return;
     const text = mode !== "consultation" ? `الجهة: ${sender.entity}\n${sender.recipient_person?.trim() ? `الشخص الموجّه إليه الخطاب أو صفته: ${sender.recipient_person.trim()}\n` : ""}الاسم: ${sender.full_name}\nالهوية: ${sender.national_id}\nالجوال: ${sender.mobile}\n${mode === "improve" ? `الخطاب المراد تدقيقه: ${sender.original_letter}` : `تفاصيل الطلب: ${sender.details}`}` : input;
     const history: Message[] = [...messages, { id: crypto.randomUUID(), role: "user", content: text }];
@@ -111,13 +119,13 @@ export function ChatInterface({ onMenu, onSettings, selected, reset, onSaved }: 
           e.preventDefault();
           setSubmitted(true);
           const validationErrors = letterFieldErrors(request as unknown as Record<string, unknown>, mode);
-          if (Object.keys(validationErrors).length > 0 || !validLetterRequest(request, mode)) return;
+          if (mobileTooLong || Object.keys(validationErrors).length > 0 || !validLetterRequest(request, mode)) return;
           send();
         }} onKeyDown={e => { if (e.key === " " && e.target instanceof HTMLButtonElement) e.preventDefault(); }} className="space-y-4 pb-5 border-b border-border">
           <h2 className="font-semibold text-lg">{mode === "improve" ? "تحسين وتدقيق خطاب جاهز" : "بيانات المعروض"}</h2>
           {mode === "letter" && <div className="space-y-2"><label id="letter-type-label" className="text-sm">نوع الخطاب</label><Select value={sender.letter_type || "general"} onValueChange={value => { if (value === "general" || value === "cover_letter") setSender({ ...sender, letter_type: value }); }}><SelectTrigger aria-labelledby="letter-type-label" className="min-h-12"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="general">معروض / خطاب رسمي عام</SelectItem><SelectItem value="cover_letter">خطاب طلب وظيفة / Cover Letter</SelectItem></SelectContent></Select>{sender.letter_type === "cover_letter" && <p className="text-xs text-muted-foreground leading-6">اكتب في التفاصيل الوظيفة المطلوبة ومؤهلاتك وخبراتك ومهاراتك، واجعل الجهة اسم الشركة.</p>}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {([['full_name', 'الاسم الكامل لصاحب المعروض'], ['national_id', 'رقم الهوية الوطنية / الإقامة'], ['mobile', 'رقم الجوال'], ['entity', 'اسم الجهة الرسمية']] as const).map(([key, label]) => <label key={key} className="block space-y-2"><span className="text-sm">{label}</span><Input required aria-label={label} value={sender[key]} onChange={e => setSender({ ...sender, [key]: key === "national_id" ? normalizeNationalId(e.target.value) : e.target.value })} inputMode={key === "national_id" || key === "mobile" ? "numeric" : "text"} maxLength={300} dir={key === "national_id" || key === "mobile" ? "ltr" : fieldDir} aria-invalid={Boolean(errors[key])} className={`min-h-12 text-base${errors[key] ? " border-destructive" : ""}`} />{fieldError(key)}</label>)}
+            {([['full_name', 'الاسم الكامل لصاحب المعروض'], ['national_id', 'رقم الهوية الوطنية / الإقامة'], ['mobile', 'رقم الجوال'], ['entity', 'اسم الجهة الرسمية']] as const).map(([key, label]) => <label key={key} className="block space-y-2"><span className="text-sm">{label}</span><Input required aria-label={label} value={sender[key]} onChange={e => key === "mobile" ? updateMobile(e.target.value) : setSender({ ...sender, [key]: key === "national_id" ? normalizeNationalId(e.target.value) : e.target.value })} onPaste={key === "mobile" ? e => { e.preventDefault(); const input = e.currentTarget; const value = input.value.slice(0, input.selectionStart ?? 0) + e.clipboardData.getData("text") + input.value.slice(input.selectionEnd ?? input.value.length); updateMobile(value); } : undefined} inputMode={key === "national_id" || key === "mobile" ? "numeric" : "text"} maxLength={key === "mobile" ? 10 : 300} dir={key === "national_id" || key === "mobile" ? "ltr" : fieldDir} aria-invalid={Boolean(errors[key])} className={`min-h-12 text-base${errors[key] ? " border-destructive" : ""}`} />{fieldError(key)}</label>)}
           </div>
           {sender.entity.trim() && !sender.recipient_person?.trim() && sender.language !== "en" && <p className="text-xs text-muted-foreground">اللقب البروتوكولي المقترح تلقائياً: <span className="text-foreground">{entityAddressee(sender.entity)}</span></p>}
           <label className="block space-y-2"><span className="text-sm">اسم الشخص الموجّه إليه الخطاب أو صفته <span className="text-muted-foreground">(اختياري)</span></span><Input value={sender.recipient_person || ""} onChange={e => setSender({ ...sender, recipient_person: e.target.value })} placeholder={english ? "His Excellency the Minister / The General Manager" : "معالي الوزير / سعادة المدير العام / فلان بن فلان"} dir={fieldDir} aria-invalid={Boolean(errors.recipient_person)} className={`min-h-12 text-base${errors.recipient_person ? " border-destructive" : ""}`} />{fieldError("recipient_person")}</label>

@@ -1,9 +1,29 @@
 import { expect, test } from "bun:test";
-import { ID_ERROR, LANGUAGE_ERROR, arabicDigits, letterFieldErrors, normalizeNationalId, validName, validNationalId } from "../../supabase/functions/_shared/letter-validation.ts";
+import { ID_ERROR, LANGUAGE_ERROR, MOBILE_ERROR, arabicDigits, letterFieldErrors, normalizeNationalId, normalizeMobile, validMobile, validName, validNationalId } from "../../supabase/functions/_shared/letter-validation.ts";
 import { validLetterRequest } from "./composer";
 
 const arabic = { full_name: "أحمد محمد", national_id: "1234567890", mobile: "0501234567", entity: "وزارة الداخلية", details: "طلب مساعدة" };
 const english = { language: "en", full_name: "Ahmed Mohammed", national_id: "2234567890", mobile: "0501234567", entity: "Saudi German Hospital", details: "Request for a medical report" };
+test("Saudi mobile normalization converts Arabic digits and removes spaces and hyphens", () => {
+  expect(normalizeMobile(" ٠٥٠-١٢٣ ٤٥٦٧ ")).toBe("0501234567");
+  expect(validMobile(" ٠٥٠-١٢٣ ٤٥٦٧ ")).toBe(true);
+});
+test("Saudi mobile must match 05 followed by exactly eight digits", () => {
+  for (const mobile of ["0501234567", "0551234567", "0599999999"]) expect(validMobile(mobile)).toBe(true);
+  for (const mobile of ["", "050123456", "05012345678", "0401234567", "5001234567", "966501234567", "+966501234567", "abcdefghij", "05abcdefgh"]) expect(validMobile(mobile)).toBe(false);
+});
+test("Invalid mobiles block creation and revision with the exact localized error", () => {
+  for (const request of [arabic, english]) {
+    for (const mode of ["letter", "improve"]) {
+      for (const mobile of ["", "050123456", "05012345678", "0401234567", "random"]) {
+        const invalid = { ...request, original_letter: request.details, mobile };
+        expect(letterFieldErrors(invalid, mode).mobile).toBe(request.language === "en" ? "Invalid phone number. Must start with 05 and be 10 digits" : "رقم الجوال غير صحيح، يجب أن يبدأ بـ 05 ويتكون من 10 أرقام");
+        expect(validLetterRequest(invalid, mode)).toBe(false);
+      }
+    }
+  }
+  expect(MOBILE_ERROR.ar).toBe("رقم الجوال غير صحيح، يجب أن يبدأ بـ 05 ويتكون من 10 أرقام");
+});
 
 test("Arabic letters reject any English letter in name, entity or details", () => {
   expect(letterFieldErrors(arabic)).toEqual({});

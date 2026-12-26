@@ -1,4 +1,5 @@
 # Current tasks
+- [x] Verify Saudi mobile hard validation in creation/revision: exact Arabic/English errors, normalized paste and 10-character limit, zero invalid browser requests, 20 live server rejections, and 48 passing tests.
 - [x] Enforce strict name/ID rules on the actual submit button and Enter in both letter forms; Arabic/English browser checks confirm zero invalid requests, 10 live server rejection checks and 45 tests pass.
 - [x] Enforce input language matching the letter language, strict name and ID/Iqama validation (form + server), Arabic digits/dates in Arabic letters; 43 tests pass and form errors verified on mobile.
 - [x] Add clear Arabic sign-in errors, forgot-password and reset-password page; Google button verified to start the Google redirect.
