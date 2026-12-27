@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pricingPlans } from "@/lib/pricing";
 
-export function PricingModal({ label = "الباقات والأسعار" }: { label?: string }) {
+export function PricingModal({ label = "الباقات والأسعار", singleLetter = false }: { label?: string; singleLetter?: boolean }) {
   return <Dialog>
     <DialogTrigger asChild><Button variant="outline" className="min-h-12 whitespace-normal"><CreditCard className="h-4 w-4 shrink-0" />{label}</Button></DialogTrigger>
     <DialogContent dir="rtl" className="w-[calc(100%-2rem)] max-w-xl max-h-[90dvh] overflow-y-auto rounded-lg p-5 sm:p-6">
@@ -12,6 +12,11 @@ export function PricingModal({ label = "الباقات والأسعار" }: { la
         <DialogTitle className="text-xl">باقات منصة سهل</DialogTitle>
         <DialogDescription className="leading-7">اختر الباقة المناسبة لك — دفعة واحدة، بدون سحب تلقائي.</DialogDescription>
       </DialogHeader>
+      {singleLetter && <section className="space-y-3 rounded-lg border border-primary/30 p-4">
+        <h3 className="font-semibold">فتح خطاب واحد — 2 ريال</h3>
+        <p className="text-sm leading-7 text-muted-foreground">عرض الخطاب بالكامل وتحميل PDF نظيف بعد تأكيد الدفع.</p>
+        <Button disabled variant="premium" className="min-h-12 w-full">الدفع غير متاح حتى ربط منصة الدفع</Button>
+      </section>}
       <Tabs defaultValue="individual" dir="rtl" className="min-w-0">
         <TabsList className="grid h-auto w-full grid-cols-2 gap-1">
           <TabsTrigger value="individual" className="min-h-12 gap-2 whitespace-normal"><UserRound className="h-4 w-4 shrink-0" />الأفراد</TabsTrigger>

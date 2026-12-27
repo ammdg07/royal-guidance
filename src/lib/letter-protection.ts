@@ -1,3 +1,3 @@
 export function letterProtection(paid: boolean) {
-  return { watermarked: !paid, selectable: paid, canExport: paid };
+  return { blurred: !paid, selectable: paid, canExport: paid, canPrint: paid, clearLines: paid ? null : 3 };
 }

@@ -1,4 +1,7 @@
 # Current tasks
+- [x] Replace watermark with first-three-line clear preview and strong remainder blur; 2 SAR prompt, blocked copy/context-menu/print/PDF. Browser verified Arabic/mobile and English, invalid confirmation locked, simulated paid/membership view, clipboard, print invocation and PDF download.
+- [ ] Connect real 2 SAR single-letter payment and verify paid unlock end-to-end — waiting on merchant link and payment verification connection.
+- [x] Validate optional settings fields at Save and profile writes; server trigger rejects invalid values. Verified 11 live rejections, normalized/empty valid inputs, browser Save/Enter blocking, and clearing with stubbed writes to preserve real profiles.
 - [x] Verify Saudi mobile hard validation in creation/revision: exact Arabic/English errors, normalized paste and 10-character limit, zero invalid browser requests, 20 live server rejections, and 48 passing tests.
 - [x] Enforce strict name/ID rules on the actual submit button and Enter in both letter forms; Arabic/English browser checks confirm zero invalid requests, 10 live server rejection checks and 45 tests pass.
 - [x] Enforce input language matching the letter language, strict name and ID/Iqama validation (form + server), Arabic digits/dates in Arabic letters; 43 tests pass and form errors verified on mobile.

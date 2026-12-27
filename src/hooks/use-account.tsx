@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { profileSchema } from "@/lib/profile-validation";
 
 export interface Profile { full_name: string; national_id: string; mobile: string; theme: string }
 const defaults: Profile = { full_name: "", national_id: "", mobile: "", theme: "dark" };
@@ -39,8 +40,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.add("dark");
   }, []);
   const saveProfile = async (p: Profile) => {
-    if (!user) return;
-    const fixedProfile = { ...p, theme: "dark" };
+    if (!user) throw new Error("يجب تسجيل الدخول لحفظ الإعدادات.");
+    const values = profileSchema.parse(p);
+    const fixedProfile: Profile = { full_name: values.full_name ?? "", national_id: values.national_id ?? "", mobile: values.mobile ?? "", theme: "dark" };
     const { error } = await supabase.from("profiles").upsert({ id: user.id, ...fixedProfile });
     if (error) throw error;
     setProfile(fixedProfile);

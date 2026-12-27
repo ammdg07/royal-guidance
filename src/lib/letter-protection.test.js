@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { letterProtection } from "./letter-protection.ts";
 
 describe("letter payment protection", () => {
-  test("unpaid drafts are watermarked with selection and exports restricted", () => {
-    expect(letterProtection(false)).toEqual({ watermarked: true, selectable: false, canExport: false });
+  test("unpaid drafts show three clear lines and block selection, exports and printing", () => {
+    expect(letterProtection(false)).toEqual({ blurred: true, selectable: false, canExport: false, canPrint: false, clearLines: 3 });
   });
-  test("verified payment removes the watermark and enables selection and exports", () => {
-    expect(letterProtection(true)).toEqual({ watermarked: false, selectable: true, canExport: true });
+  test("verified payment removes blur and enables full text, selection, exports and printing", () => {
+    expect(letterProtection(true)).toEqual({ blurred: false, selectable: true, canExport: true, canPrint: true, clearLines: null });
   });
 });

@@ -8,6 +8,13 @@
       "when": 1791555945636,
       "tag": "0000_shl_accounts_letters",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798360145084,
+      "tag": "0001_validate_optional_profile_fields",
+      "breakpoints": true
     }
   ]
 }

@@ -250,35 +250,25 @@
     -webkit-user-drag: none;
   }
 
-  .letter-watermark {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 180px;
-    align-items: center;
-    justify-items: center;
-    color: hsl(var(--watermark-ink) / 0.16);
-    user-select: none;
-  }
-
-  .letter-watermark span {
-    transform: rotate(-45deg);
-    font-size: 27px;
-    font-weight: 700;
-    white-space: nowrap;
-    line-height: 1.5;
-  }
+  .document-clear-lines { white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.8; margin-bottom: 1rem; }
+  .document-protected-region { position: relative; }
+  .document-blurred-content { filter: blur(10px); pointer-events: none; }
+  .document-blur-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .document-unlock-card { width: min(100%, 420px); padding: 20px; border-radius: 16px; background: hsl(var(--background) / 0.96); color: hsl(var(--foreground)); border: 1px solid hsl(var(--primary) / 0.4); text-align: center; }
+  .document-unlock-card button { width: 100%; height: auto; line-height: 1.8; }
 
   @media (max-width: 640px) {
-    .letter-watermark { grid-template-columns: minmax(0, 1fr); }
     .document-paper {
       min-height: 140mm;
       padding: 24px 18px;
       font-size: 16px;
     }
+  }
+  @media print {
+    .document-unpaid { display: none !important; }
+    body:has([data-printing="true"]) * { visibility: hidden !important; }
+    body:has([data-printing="true"]) [data-printing="true"], body:has([data-printing="true"]) [data-printing="true"] * { visibility: visible !important; }
+    [data-printing="true"] { position: absolute !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; box-shadow: none !important; }
   }
 
   /* Scrollbar Styling */
