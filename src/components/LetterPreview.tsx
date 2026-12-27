@@ -16,9 +16,7 @@ export function LetterPreview({ letter: initial, letterId, unlocked: initialUnlo
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const protection = letterProtection(unlocked);
-  // Temporarily disabled for review; restore to true when the owner requests blur again.
-  const blurPreviewEnabled = false;
-  const showBlur = blurPreviewEnabled && protection.blurred;
+  const showBlur = protection.blurred;
   const labels = letterLabels(letter);
   const paper = useRef<HTMLElement>(null);
   const english = letter.language === "en";
