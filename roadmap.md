@@ -7,7 +7,7 @@
 - [x] Enforce input language matching the letter language, strict name and ID/Iqama validation (form + server), Arabic digits/dates in Arabic letters; 43 tests pass and form errors verified on mobile.
 - [x] Add clear Arabic sign-in errors, forgot-password and reset-password page; Google button verified to start the Google redirect.
 - [x] Confirm no AI instructions or keys in the browser bundle and owner-only access rules on all tables.
-- [ ] Letter generation is failing because the OpenAI key has expired — blocked on the user supplying a new key.
+- [x] Replace rejected OpenAI key securely; live authenticated browser tests returned HTTP 200 for consultation, letter creation and improvement, displayed actual outputs, and verified sender values/Arabic digits/date. Generated test letters removed by their returned IDs.
 - [x] Add pricing dialog with individual/institutional fixed-term Salla plan descriptions; plain logo-free paper retained, 33 tests pass and both tabs verified on desktop/mobile. Unimplemented plan benefits explicitly marked as in preparation; purchase remains unavailable.
 - [x] Add the Why SHL introduction, ready-letter revision, language and legal-support options, and two-witness spaces; verified authenticated English revision, saved-letter readback, export gating and 20 tests. Legal citations fall back safely when official text cannot be retrieved.
 - [x] Add public header login/signup actions and a concise platform introduction; verified form switching.
