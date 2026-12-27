@@ -1,4 +1,5 @@
 # Current tasks
+- [x] Temporarily disable visual letter blur and over-paper payment card for testing until requested restored; mobile browser confirms full readable draft and unchanged copy/PDF/print gating, 53 tests pass.
 - [x] Replace watermark with first-three-line clear preview and strong remainder blur; 2 SAR prompt, blocked copy/context-menu/print/PDF. Browser verified Arabic/mobile and English, invalid confirmation locked, simulated paid/membership view, clipboard, print invocation and PDF download.
 - [ ] Connect real 2 SAR single-letter payment and verify paid unlock end-to-end — waiting on merchant link and payment verification connection.
 - [x] Validate optional settings fields at Save and profile writes; server trigger rejects invalid values. Verified 11 live rejections, normalized/empty valid inputs, browser Save/Enter blocking, and clearing with stubbed writes to preserve real profiles.

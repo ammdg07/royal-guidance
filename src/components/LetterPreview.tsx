@@ -16,6 +16,9 @@ export function LetterPreview({ letter: initial, letterId, unlocked: initialUnlo
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const protection = letterProtection(unlocked);
+  // Temporarily disabled for review; restore to true when the owner requests blur again.
+  const blurPreviewEnabled = false;
+  const showBlur = blurPreviewEnabled && protection.blurred;
   const labels = letterLabels(letter);
   const paper = useRef<HTMLElement>(null);
   const english = letter.language === "en";
@@ -78,22 +81,22 @@ export function LetterPreview({ letter: initial, letterId, unlocked: initialUnlo
   return <div className="w-full min-w-0 space-y-3">
     <article ref={paper} data-letter-id={letterId} className={`document-paper${letter.language === "en" ? " document-english" : ""}${protection.selectable ? "" : " document-unpaid"}`} dir={letter.language === "en" ? "ltr" : "rtl"} lang={letter.language || "ar"} aria-label="معاينة الخطاب" onCopy={e => { if (!protection.canExport) e.preventDefault(); }} onCut={e => { if (!protection.canExport) e.preventDefault(); }} onContextMenu={e => { if (!protection.selectable) e.preventDefault(); }} onDragStart={e => { if (!protection.selectable) e.preventDefault(); }}>
       <p className="text-lg mb-6">{labels.basmala}</p>
-      {protection.blurred && <div className="document-clear-lines" aria-label={english ? "First three lines" : "أول ثلاثة أسطر"}>{`${letter.addressee}\n${labels.subject}: ${letter.subject}\n${letter.greeting}`}</div>}
+      {showBlur && <div className="document-clear-lines" aria-label={english ? "First three lines" : "أول ثلاثة أسطر"}>{`${letter.addressee}\n${labels.subject}: ${letter.subject}\n${letter.greeting}`}</div>}
       <div className="document-protected-region">
-      <div className={protection.blurred ? "document-blurred-content" : undefined} aria-hidden={protection.blurred || undefined}>
-      {!protection.blurred && <>
+      <div className={showBlur ? "document-blurred-content" : undefined} aria-hidden={showBlur || undefined}>
+      {!showBlur && <>
       <p className="font-medium mb-4">{letter.addressee}</p>
       <p className="mb-4"><strong>{labels.subject}:</strong> {letter.subject}</p>
       <p className="mb-4">{letter.greeting}</p>
       </>}
-      {protection.blurred && <p className="mb-4">{`${letter.addressee}\n${labels.subject}: ${letter.subject}\n${letter.greeting}`}</p>}
+      {showBlur && <p className="mb-4">{`${letter.addressee}\n${labels.subject}: ${letter.subject}\n${letter.greeting}`}</p>}
       {letter.body.map((p, i) => <p key={i} className="mb-4">{p}</p>)}<p className="mb-8">{letter.closing}</p>
       {!!letter.attachments?.length && <section className="document-attachments" aria-label={labels.attachments}><p className="font-semibold">{labels.attachments}:</p><ul>{letter.attachments.map((a, i) => <li key={i}>{a}</li>)}</ul></section>}
       <div className="document-signature">{signatureLines(letter).map(line => <p key={line}>{line}</p>)}<p className="mt-4">{labels.signature}:</p><div className="document-signature-space" /></div>
       {letter.official_stamp && <div className="document-official-space" aria-label="مكان الختم والتوقيع الرسمي"><div><p>{labels.officialSignature}</p><div className="document-signature-space" /></div><div><p>{labels.stamp}</p><div className="document-stamp-space" /></div></div>}
       {letter.witnesses && <section className="document-witnesses" aria-label="الشهود / المعرّفون"><p className="font-semibold mb-3">{labels.witnesses}</p><div className="document-witness-grid">{[0, 1].map(index => <div key={index}>{witnessLines(letter).slice(index * 4, index * 4 + 4).map((line, i) => <p key={i}>{line}</p>)}<div className="document-signature-space" /></div>)}</div></section>}
       </div>
-      {protection.blurred && <div className="document-blur-overlay"><div className="document-unlock-card" data-html2canvas-ignore="true"><LockKeyhole className="mx-auto mb-3 h-6 w-6 text-primary" /><PricingModal label={unlockLabel} singleLetter /><p className="mt-3 text-xs leading-6 text-muted-foreground">{english ? "Payment will be available after the payment platform is connected. Only verified payments unlock letters." : "الدفع ينتظر ربط منصة الدفع. لا يُفتح الخطاب إلا بعد التحقق الفعلي من الدفع."}</p></div></div>}
+      {showBlur && <div className="document-blur-overlay"><div className="document-unlock-card" data-html2canvas-ignore="true"><LockKeyhole className="mx-auto mb-3 h-6 w-6 text-primary" /><PricingModal label={unlockLabel} singleLetter /><p className="mt-3 text-xs leading-6 text-muted-foreground">{english ? "Payment will be available after the payment platform is connected. Only verified payments unlock letters." : "الدفع ينتظر ربط منصة الدفع. لا يُفتح الخطاب إلا بعد التحقق الفعلي من الدفع."}</p></div></div>}
       </div>
     </article>
 
