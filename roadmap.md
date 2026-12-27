@@ -25,6 +25,7 @@
 - [x] Remove appearance switching and enforce a unified formal dark theme; verified account settings.
 - [x] Add automatic honorifics, attachments list, tone checker, cover-letter template and page numbering; 25 tests pass.
 - [ ] Connect Salla purchase links and automatic paid-order verification — blocked on the user supplying individual/institutional product links and merchant API access.
-- [ ] Verify paid unlock end-to-end — blocked on the store platform connection; authenticated generation, watermarked preview and settings verified.- [x] Add Arabic/English site language switch (header button, saved choice, RTL/LTR, translated interface, letter language linked).
+- [ ] Verify paid unlock end-to-end — blocked on the store platform connection; authenticated generation, watermarked preview and settings verified.
+- [x] Add Arabic/English site language switch (header button, saved choice, RTL/LTR, translated interface, letter language linked).
 - [x] Add letter length choice (multi-page / single page / auto) wired to server drafting; keep plain black-on-white paper.
 - [x] Make the letter form dynamic for job applications (job title, company, education, experience/skills, optional summary and email; ID optional) with server cover-letter drafting.
