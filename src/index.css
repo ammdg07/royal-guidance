@@ -46,7 +46,7 @@
     --glass: 0 0% 8%;
     --glass-border: 0 0% 20%;
     --paper: 0 0% 100%;
-    --paper-ink: 0 0% 12%;
+    --paper-ink: 0 0% 0%;
     --paper-line: 0 0% 75%;
     --paper-shadow: 0 0% 0%;
     --watermark-ink: 0 0% 30%;
@@ -91,9 +91,6 @@
     @apply border-border;
   }
 
-  html {
-    direction: rtl;
-  }
 
   body {
     @apply bg-background text-foreground font-arabic antialiased;

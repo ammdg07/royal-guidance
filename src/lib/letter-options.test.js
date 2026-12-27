@@ -18,4 +18,14 @@ test("Legal fallback forbids numbered citations without a verified source", () =
 test("Revision preserves original facts and demands", () => {
   expect(revisionInstruction(true)).toContain("لا تضف وقائع أو مطالب جديدة");
   expect(revisionInstruction(false)).not.toContain("أعد حبكة");
+});import { lengthInstruction } from "../../supabase/functions/_shared/letter-options.ts";
+test("Page length choice steers the drafting length", () => {
+  expect(lengthInstruction("single")).toContain("صفحة A4 واحدة فقط");
+  expect(lengthInstruction("multi")).toContain("صفحتين أو أكثر");
+  expect(lengthInstruction("auto")).toContain("تلقائياً");
+  expect(lengthInstruction(undefined)).toBe(lengthInstruction("auto"));
+});
+test("Server accepts only the three page length choices", () => {
+  for (const value of ["multi", "single", "auto", undefined]) expect(validLetterOptions({ page_length: value })).toBe(true);
+  expect(validLetterOptions({ page_length: "three" })).toBe(false);
 });

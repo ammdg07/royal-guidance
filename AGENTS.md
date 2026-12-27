@@ -12,3 +12,5 @@
 - The application uses visualViewport height for its fixed shell so the composer remains visible when mobile keyboards open.- Protocol honorifics, tone checks and attachment validation live in a shared rules module used by both the form and the server so suggestions match generated letters.
 
 - Letter field validation (language match, name, ID) lives in a prompt-free shared module used by the form and the server; AI instruction text stays in server-only modules that browser code never imports.
+
+- Interface text lives in one Arabic/English translations catalog read through the language hook, and layout uses logical start/end utilities, so text and direction follow the selected language everywhere.

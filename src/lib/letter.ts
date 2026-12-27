@@ -8,6 +8,7 @@ export interface LetterData {
   sender_name?: string;
   sender_id?: string;
   sender_mobile?: string;
+  sender_email?: string;
   sender_date?: string;
   notes?: string;
   official_stamp?: boolean;
@@ -42,7 +43,7 @@ export function signatureLines(letter: LetterData): string[] {
   return [
     `${letter.language === "en" ? labels.sender : letter.sender_label || labels.sender}: ${value(letter.sender_name)}`,
     ...(letter.sender_id?.trim() ? [`${labels.id}: ${letter.sender_id.trim()}`] : []),
-    `${labels.contact}: ${value(letter.sender_mobile)}`,
+    `${labels.contact}: ${value(letter.sender_mobile)}${letter.sender_email?.trim() ? ` — ${letter.sender_email.trim()}` : ""}`,
     `${labels.date}: ${value(letter.sender_date)}`,
   ];
 }

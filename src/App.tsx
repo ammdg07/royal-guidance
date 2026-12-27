@@ -7,12 +7,13 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import ResetPassword from "./pages/ResetPassword";
 import { AccountProvider } from "@/hooks/use-account";
+import { LanguageProvider } from "@/hooks/use-language";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
+    <LanguageProvider><TooltipProvider>
       <Toaster />
       <Sonner />
       <AccountProvider><BrowserRouter>
@@ -24,7 +25,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter></AccountProvider>
-    </TooltipProvider>
+    </TooltipProvider></LanguageProvider>
   </QueryClientProvider>
 );
 

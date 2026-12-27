@@ -40,7 +40,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.add("dark");
   }, []);
   const saveProfile = async (p: Profile) => {
-    if (!user) throw new Error("يجب تسجيل الدخول لحفظ الإعدادات.");
+    if (!user) throw new Error("sign-in required");
     const values = profileSchema.parse(p);
     const fixedProfile: Profile = { full_name: values.full_name ?? "", national_id: values.national_id ?? "", mobile: values.mobile ?? "", theme: "dark" };
     const { error } = await supabase.from("profiles").upsert({ id: user.id, ...fixedProfile });

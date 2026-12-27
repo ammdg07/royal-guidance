@@ -51,4 +51,9 @@ describe("letter sender details", () => {
         "مقدمه: ________________", "التواصل: ________________", "التاريخ: ________________",
       ]);
   });
+});import { signatureLines as contactLines } from "./letter.ts";
+test("Email appears beside the mobile at the end of a job application", () => {
+  const lines = contactLines({ addressee: "", subject: "", greeting: "", body: [], closing: "", sender_label: "مقدمه", sender_name: "أحمد محمد", sender_mobile: "٠٥٠١٢٣٤٥٦٧", sender_email: "ahmed@example.com" });
+  expect(lines).toContain("التواصل: ٠٥٠١٢٣٤٥٦٧ — ahmed@example.com");
+  expect(lines.some(line => line.includes("رقم الهوية"))).toBe(false);
 });

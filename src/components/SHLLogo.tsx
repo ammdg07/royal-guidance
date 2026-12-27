@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/hooks/use-language";
 
 interface SHLLogoProps {
   className?: string;
@@ -7,6 +8,7 @@ interface SHLLogoProps {
 }
 
 export function SHLLogo({ className, size = "md", showText = true }: SHLLogoProps) {
+  const { t } = useLanguage();
   const sizes = {
     sm: "w-8 h-8",
     md: "w-12 h-12",
@@ -63,7 +65,7 @@ export function SHLLogo({ className, size = "md", showText = true }: SHLLogoProp
           </span>
           {size !== "sm" && (
             <span className="text-xs text-muted-foreground -mt-1">
-              خدمات حكومية متميزة
+              {t("logoTagline")}
             </span>
           )}
         </div>

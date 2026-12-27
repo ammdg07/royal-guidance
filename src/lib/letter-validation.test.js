@@ -67,3 +67,23 @@ test("Empty required fields produce visible errors and block both letter and rev
     }
   }
 });
+
+const job = { letter_type: "cover_letter", language: "ar", full_name: "أحمد محمد", national_id: "", mobile: "0501234567", entity: "شركة الخدمات", job_title: "محاسب", education: "بكالوريوس محاسبة" };
+test("Job applications make the ID optional but still reject a wrong one", () => {
+  expect(letterFieldErrors(job)).toEqual({});
+  expect(letterFieldErrors({ ...job, national_id: "123" }).national_id).toBe(ID_ERROR);
+  expect(letterFieldErrors({ ...job, letter_type: "general", details: "طلب" }).national_id).toBe(ID_ERROR);
+});
+test("Job applications require job title, organization and education, with strict name and mobile", () => {
+  for (const key of ["job_title", "entity", "education"]) expect(letterFieldErrors({ ...job, [key]: " " })[key]).toBeTruthy();
+  expect(letterFieldErrors({ ...job, full_name: "أحمد" }).full_name).toBeTruthy();
+  expect(letterFieldErrors({ ...job, mobile: "0601234567" }).mobile).toBe(MOBILE_ERROR.ar);
+  expect(letterFieldErrors({ ...job, experience: "", summary: "" })).toEqual({});
+});
+test("Job application email is optional and must be well formed", () => {
+  expect(letterFieldErrors({ ...job, email: "ahmed@example.com" })).toEqual({});
+  for (const email of ["ahmed", "ahmed@", "a@b", "a b@c.com", "@x.com"]) expect(letterFieldErrors({ ...job, email }).email).toContain("name@example.com");
+});
+test("Job application fields must match the letter language", () => {
+  expect(letterFieldErrors({ ...job, job_title: "Accountant" }).job_title).toBe(LANGUAGE_ERROR.ar);
+});
